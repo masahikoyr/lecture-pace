@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // These same view functions power both the interactive report and batch rendering.
-function report(db,t,cut,page){
+function report(db,t,cut,page,channel=''){
  const teal='#00796b',ink='#15334a',muted='#536d80',red='#b43b26',blue='#4164a8';
  const x=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  const n=v=>v==null?'—':Math.round(v).toLocaleString('ja-JP'),pct=v=>v==null?'—':(100*v).toFixed(2)+'%';
@@ -17,7 +17,7 @@ function report(db,t,cut,page){
   vals.forEach((v,i)=>txt(positions[i],top+29,v,row?18:16,row?(v==='遅れ'||v==='未達'||v==='欠測'?red:ink):muted,highlight||i===0,i?'end':'start'));
  };
  rect(0,0,1200,760,'#f1f5f8');rect(0,0,1200,78,ink);
- txt(32,50,'Pace',32,'#71e3c8',true);txt(156,49,['募集状況','チャネル分析','着地予測','データ点検'][page],25,'white',true);
+ txt(32,50,'Pace',32,'#71e3c8',true);txt(156,49,['募集状況','チャネル分析','着地予測','データ点検','日別推移'][page],25,'white',true);
  txt(1165,48,'週次レポート　 /　 '+iso(cut),19,'#e6f4f3',false,'end');
  rect(28,240,1140,466,'white',12);
  const terms=db.terms,until=Math.min(t.end,cut);
@@ -59,6 +59,33 @@ function report(db,t,cut,page){
   line(0,['募集回','経過率','参照回数','最終実績','日割り予測','履歴予測','履歴の誤差率'],pos);
   b.slice(-9).forEach((r,i)=>line(i+1,[r.id.slice(0,20),pct(r.fraction),r.m,n(r.truth),n(r.linear),n(r.estimate),pct(Math.abs(r.estimate-r.truth)/r.truth)],pos));
   foot='開始前に終了した募集回だけを参照。絶対誤差率を検証点で単純平均。明細は末尾9点を表示。';
+ }else if(page===4){
+  const start=Math.max(t.start,until-13);
+  const rows=funnel(db,t,start,until,channel),m=metrics(rows),vals=rows.map(r=>metrics([r]));
+  const group=channel||'全チャネル';
+  card(0,group,n(m.s)+' 件','LP到達');
+  card(1,'遷移CVR',pct(m.cvr),'遷移 '+n(m.f)+' 件',teal);
+  card(2,'GA4完了',n(m.u)+' 件','有料完了 '+n(m.paid)+' 件');
+  card(3,'観測CPA',m.cpa==null?'—':'¥'+n(m.cpa),'期間合計から算出');
+  for(const [i,key,title] of [[0,'s','LP到達'],[1,'cvr','遷移CVR (%)'],[2,'cpa','観測CPA (円)']]){
+   const base=351+i*144,scale=key==='cvr'?100:1;
+   const a=vals.map(v=>v[key]==null?null:v[key]*scale);
+   const top=Math.ceil(Math.max(1,...a.filter(v=>v!=null)));
+   txt(48,base-48,title,17,ink,true);
+   txt(257,base-84,n(top),16,muted,false,'end');txt(257,base,'0',16,muted,false,'end');
+   rect(273,base-90,854,1,'#d0dbe1');rect(273,base,854,1,'#d0dbe1');
+   let prev='';
+   a.forEach((v,j)=>{
+    const cx=280+j*840/Math.max(1,a.length-1),cy=base-v/top*90;
+    if(i===2)txt(cx,base+26,iso(rows[j].d).slice(5).replace('-','/'),14,muted,false,'middle');
+    if(v==null){prev='';txt(cx,base-8,'—',13,muted,false,'middle');return}
+    const color=[blue,teal,'#b2502c'][i];
+    if(prev)s+='<path d="M'+prev+' L'+cx+' '+cy+'" stroke="'+color+'" stroke-width="3"/>';
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="4" fill="'+color+'"/>';
+    prev=cx+' '+cy;
+   });
+  }
+  foot=t.id.slice(0,20)+'　 /　 '+group+'　 /　 '+iso(start)+' 〜 '+iso(until)+'　　分母ゼロまたは欠測などで算出できない日は線を切る。';
  }else{
   const issues=[];
   terms.forEach(h=>funnel(db,h,h.start,Math.min(cut,h.end),'').forEach(r=>{

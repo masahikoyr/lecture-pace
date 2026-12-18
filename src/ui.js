@@ -213,7 +213,7 @@ main.addEventListener('submit',async e=>{
   }catch(err){message(err.message)}
 });
 function weeklyReport(){
- return title('週次レポート','選択回の募集開始日から基準日までを集計。印刷時は1画面ずつ改ページします。',selectTerm())+
- [0,1,2,3].map(i=>'<div class="sheet">'+report(db,current(),cut,i)+'</div>').join('');
+ return title('週次レポート','日別推移は指定チャネルの最終14日間。ファネルは募集開始から基準日までの全チャネルです。',selectTerm()+'<select id="ch" aria-label="流入元">'+options([['','全チャネル'],...channels.map(c=>[c,c])],ch)+'</select>')+
+ [0,1,4,2,3].map(i=>'<div class="sheet">'+report(db,current(),cut,i,ch)+'</div>').join('');
 }
 storage('get').then(saved=>saved?activate(saved.data,saved.demo):activate(demoData(),true)).catch(err=>{activate(demoData(),true);message('保存分を読み込めません。デモを表示しています。'+err.message)});

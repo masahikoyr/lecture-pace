@@ -17,9 +17,9 @@ test('invalid replacement leaves previous data intact',()=>{
  a.throws(()=>run("activate({...raw,ga4_daily:[]},false)"));
  a.equal(run('db.last'),before);
 });
-test('print output shares the four dashboard reports',()=>{
+test('print output shares the five dashboard reports',()=>{
  const svg=run('weeklyReport()');
- a.equal((svg.match(/<svg/g)||[]).length,4);
+ a.equal((svg.match(/<svg/g)||[]).length,5);
  a.ok(!svg.includes('<img'));
 });
 test('demo, self-contained build and all script declarations load together',()=>{

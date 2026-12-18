@@ -1,0 +1,15 @@
+*
+!/.gitignore
+!/LICENSE
+!/README.md
+!/build.py
+!/src/
+!/src/*.js
+!/src/*.css
+!/src/*.html
+!/tests/
+!/tests/*.js
+!/tests/*.py
+!/.github/
+!/.github/workflows/
+!/.github/workflows/check.yml

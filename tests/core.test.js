@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 const test=require('node:test'),a=require('node:assert/strict');
-const {day,iso,parseCSV,indexData,metrics,status,forecast,backtest,errors}=require('../src/core');
+const {day,iso,parseCSV,indexData,metrics,paceStatus,forecast,backtest,errors}=require('../src/core');
 test('dates are checked in UTC',()=>{a.equal(iso(day('2024-02-29')+1),'2024-03-01');a.throws(()=>day('2025-02-29'))});
 test('quoted CSV and BOM',()=>a.equal(parseCSV('\uFEFFdate,course_id,term_id,applications\r\n2024-01-01,"a,b",c,0','applications_daily')[0].course_id,'a,b'));
 test('invalid schema',()=>a.throws(()=>parseCSV('a,b','ads_daily')));
@@ -13,8 +13,8 @@ test('unobserved cost and zero conversions do not imply free acquisitions',()=>{
 });
 const t={id:'test',values:[1,2,2,5],start:10,end:13,len:4,goal:10};
 test('daily plan, missing, elapsed days and end state',()=>{
- a.equal(status(t,9).state,'募集前');a.equal(status(t,11).need,4);a.equal(status(t,11).state,'遅れ');
- a.equal(status({...t,values:[1,null]},11).actual,null);a.equal(status(t,13).state,'達成');
+ a.equal(paceStatus(t,9).state,'募集前');a.equal(paceStatus(t,11).need,4);a.equal(paceStatus(t,11).state,'遅れ');
+ a.equal(paceStatus({...t,values:[1,null]},11).actual,null);a.equal(paceStatus(t,13).state,'達成');
 });
 const h={...t,start:1,end:4};
 test('exclude unfinished terms and future values',()=>{

@@ -48,7 +48,7 @@ function cumulative(t,n){
   return t.values.slice(0,n).map(x=>v=x==null||v==null?null:v+x);
 }
 function overview(){
-  const all=db.terms.map(t=>({t,...status(t,cut)})).sort((a,b)=>(a.state==='遅れ'?-1:a.remaining?0:1)-(b.state==='遅れ'?-1:b.remaining?0:1));
+  const all=db.terms.map(t=>({t,...paceStatus(t,cut)})).sort((a,b)=>(a.state==='遅れ'?-1:a.remaining?0:1)-(b.state==='遅れ'?-1:b.remaining?0:1));
   const live=all.filter(r=>r.n&&r.remaining),lag=live.filter(r=>r.state==='遅れ'),valid=live.every(r=>r.actual!=null);
   const total=valid?sum(live.map(r=>r.actual)):null,goal=sum(live.map(r=>r.t.goal));
   const date=`<label>集計基準日<input id="cut" type="date" min="${iso(db.first)}" max="${iso(db.last)}" value="${iso(cut)}"></label>`;
@@ -63,7 +63,7 @@ function overview(){
   }
   const p=forecast(db.terms,t,r.n),last7=t.values.slice(0,r.n).slice(-7);
   const k=prev?Math.min(prev.len,r.n):0;
-  const compare=prev&&k?`<p class="line">開始から${k}日間の比較</p>今回 ${fmt(status(t,t.start+k-1).actual)} 件 ／ 前回 ${fmt(status(prev,prev.start+k-1).actual)} 件（${esc(prev.id)}）`:'<p class="line">同一講座の前回実績なし</p>';
+  const compare=prev&&k?`<p class="line">開始から${k}日間の比較</p>今回 ${fmt(paceStatus(t,t.start+k-1).actual)} 件 ／ 前回 ${fmt(paceStatus(prev,prev.start+k-1).actual)} 件（${esc(prev.id)}）`:'<p class="line">同一講座の前回実績なし</p>';
   s+='<div class="split" style="margin-top:16px">'+panel('<div class="row">申込ペース'+selectTerm()+'</div>',line)+panel(label(t)+'　'+tag(r.state),
     `<p class="sub">${iso(t.start)} 〜 ${iso(t.end)}　残り ${r.remaining} 日</p>
     <div class="line row"><p>目標までの必要件数</p><h2>${fmt(r.need)} 件 / 日</h2></div>
@@ -110,7 +110,7 @@ function predictions(){
   const active=db.terms.filter(t=>t.start<=cut&&t.end>cut);
   let s=title('着地予測','募集開始前に終了した回から申込の伸び方を学習し、単純な日割りと比較します。','基準日　'+iso(cut));
   s+=panel('募集中の見込み',active.length?table(['募集回','実績','経過日数','参照回数','日割り予測','履歴予測','目標','履歴予測 − 目標'],active.map(t=>{
-    const r=status(t,cut),p=forecast(db.terms,t,r.n);
+    const r=paceStatus(t,cut),p=forecast(db.terms,t,r.n);
     return [label(t),fmt(r.actual),r.n+' / '+t.len,fmt(p?.m),fmt(p?.linear),p?.m?fmt(p.estimate):'—',fmt(t.goal),p?.m?'<b class="'+(p.estimate<t.goal?'bad':'ok')+'">'+fmt(p.estimate-t.goal)+'</b>':'—'];
   }))+'<p>現在の累計 ÷ 過去の同じ経過割合での累計比率の中央値。参照できる回がなければ募集状況では日割りを採用します。</p>':'募集中の回はありません。');
   if(!b.length)return s+panel('過去検証','履歴を持つ募集回の終了後に評価できます。');
@@ -125,7 +125,7 @@ function manage(){
     panel('4種類のCSVをまとめて更新',`<p class="sub">同じ締め日の全期間ファイルを4つ選択します。検証に成功すると現在のデータを一括で置き換えます。画面で変更したマスタは書き出して次回も使用してください。</p>
     <div class="filters line"><label>CSVファイル（複数選択）<input id="files" type="file" multiple accept=".csv"></label><button class="primary" id="update">検証して反映</button><button id="export">マスタを書き出す</button><button id="reset">保存分を消去してデモに戻す</button></div>
     <div class="tiles line">${Object.keys(fields).map((k,i)=>tile(['講座目標','申込実績','流入・キーイベント','広告実績'][i],fmt(raw[k].length)+'<small>行</small>',k+'.csv')).join('')}</div>`) +
-    panel('データ点検　'+gaps.length+' 日',gaps.length?table(['募集回','日付','要確認の項目'],gaps)+'<p>有料チャネルに広告行のない日があります。出稿休止かデータ取得漏れかを元の記録で確認してください。</p>':'欠測の疑いはありません。')+
+    panel('データ点検　'+gaps.length+' 件',gaps.length?table(['募集回','日付','要確認の項目'],gaps)+'<p>記録のない項目があります。出稿休止かデータ取得漏れかを元の記録で確認してください。</p>':'欠測の疑いはありません。')+
     panel('目標の変更',`<div class="filters"><label>募集回${selectTerm()}</label><label>新しい目標申込数<input id="goal" type="number" min="1" value="${current().goal}"></label><button id="saveGoal">変更を保存</button></div>`)+
     panel('募集回の追加',`<form id="add"><div class="formgrid">${fields.course_master.split(' ').map((k,i)=>`<label>${labels[i]}<input name="${k}" required maxlength="100" type="${i<5?'text':i<8?'date':'number'}" ${i>=8?'min="'+(i===8?1:0)+'"':''}></label>`).join('')}</div><button class="primary" style="margin-top:12px">募集回を追加</button></form>`);
 }

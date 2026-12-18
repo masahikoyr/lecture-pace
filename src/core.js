@@ -119,7 +119,7 @@ function metrics(rows){
     cvr:missing?null:ratio(f,s),finish:missing?null:ratio(u,f),overall:missing?null:ratio(u,s),
     cpa:!hasPaid||missing||gaps||!cost?null:ratio(cost,paid)};
 }
-function status(t,cut){
+function paceStatus(t,cut){
   const vals=t.values.slice(0,Math.max(0,cut-t.start+1)),n=vals.length,gap=vals.includes(null);
   const actual=gap?null:sum(vals),plan=t.goal*n/t.len,remaining=t.len-n;
   const state=!n?'募集前':gap?'欠測':actual>=t.goal?'達成':!remaining?'未達':actual<plan?'遅れ':'順調';
@@ -155,4 +155,4 @@ function errors(rows,key){
   const delta=rows.map(r=>Math.abs(r[key]-r.truth));
   return {mae:sum(delta)/rows.length,mape:sum(delta.map((v,i)=>v/rows[i].truth))/rows.length};
 }
-if(typeof module!=='undefined')module.exports={day,iso,channels,fields,parseCSV,indexData,funnel,metrics,status,forecast,backtest,errors};
+if(typeof module!=='undefined')module.exports={day,iso,channels,fields,parseCSV,indexData,funnel,metrics,paceStatus,forecast,backtest,errors};

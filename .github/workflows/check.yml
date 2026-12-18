@@ -1,0 +1,16 @@
+name: Dashboard checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: python3 build.py
+      - run: node --test tests/*.test.js
+      - run: |
+          if git ls-files | grep -Ei '\.(csv|pdf|png|zip|svg|env)$'; then exit 1; fi

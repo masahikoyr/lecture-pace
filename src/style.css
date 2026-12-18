@@ -37,3 +37,5 @@ footer.wrap{padding:22px 0 36px}.sub{font-size:13px;color:var(--m);margin-top:4p
 .formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.formgrid input{width:100%}
 @media(max-width:900px){.split,.grid{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}.bar{gap:8px;padding:10px 0}nav{order:3;width:100%}nav button{padding:8px;font-size:13px}.panel,.tile{padding:13px}.value{font-size:23px}.tiles{gap:8px}}
 @media(max-width:480px){.wrap{width:96%}nav button{font-size:12px;padding:6px 4px}.bar{gap:4px}.value{font-size:21px}.tile{padding:10px}h1{font-size:22px}.chart{min-width:510px}}
+.sheet svg{width:100%;height:auto;display:block}.sheet{margin-bottom:22px;box-shadow:0 2px 10px #1234}
+@media print{body:has(.sheet) :is(header,footer,.title,#msg){display:none}.sheet{break-after:page;box-shadow:none;margin:0}.sheet:last-child{break-after:auto}.wrap{width:100%}}

@@ -3,7 +3,7 @@ const test=require('node:test'),a=require('node:assert/strict'),fs=require('node
 const read=f=>fs.readFileSync(__dirname+'/../src/'+f+'.js','utf8');
 const view={addEventListener(){},classList:{toggle(){}}};
 const context=vm.createContext({document:{querySelector:()=>view,querySelectorAll:()=>[],addEventListener(){}},setTimeout(){},clearTimeout(){},structuredClone});
-vm.runInContext(['core','demo','ui'].map(read).join('\n').split("\nstorage('get').then")[0]+'\nactivate(demoData(),true);',context);
+vm.runInContext(['core','demo','report','ui'].map(read).join('\n').split("\nstorage('get').then")[0]+'\nactivate(demoData(),true);',context);
 const run=s=>vm.runInContext(s,context);
 test('all four views render, channel and dates can be filtered',()=>{
  for(const f of ['overview','analyze','predictions','manage'])a.ok(run(f+'()').length>1000);
@@ -16,4 +16,14 @@ test('invalid replacement leaves previous data intact',()=>{
  const before=run('db.last');
  a.throws(()=>run("activate({...raw,ga4_daily:[]},false)"));
  a.equal(run('db.last'),before);
+});
+test('print output shares the four dashboard reports',()=>{
+ const svg=run('weeklyReport()');
+ a.equal((svg.match(/<svg/g)||[]).length,4);
+ a.ok(!svg.includes('<img'));
+});
+test('demo, self-contained build and all script declarations load together',()=>{
+ const html=fs.readFileSync(__dirname+'/../Pace.html','utf8');
+ new vm.Script(html.split('<script>')[1].split('</script>')[0]);
+ a.ok(!html.includes('src="http'));
 });

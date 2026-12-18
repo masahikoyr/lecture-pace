@@ -133,7 +133,7 @@ function render(){
   $('#source').className=sample?'demo':'';
   $('#source').textContent=(sample?'●　デモデータ':'●　CSV取込済み')+'　'+iso(db.last);
   document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('on',tab===i));
-  main.innerHTML=[overview,analyze,predictions,manage][tab]();
+  main.innerHTML=[overview,analyze,predictions,manage,weeklyReport][tab]();
 }
 function storage(action,value){
   return new Promise((resolve,reject)=>{
@@ -213,3 +213,7 @@ main.addEventListener('submit',async e=>{
   }catch(err){message(err.message)}
 });
 storage('get').then(saved=>saved?activate(saved.data,saved.demo):activate(demoData(),true)).catch(err=>{activate(demoData(),true);message('保存分を読み込めません。デモを表示しています。'+err.message)});
+function weeklyReport(){
+ return title('週次レポート','選択回の募集開始日から基準日までを集計。印刷時は1画面ずつ改ページします。',selectTerm())+
+ [0,1,2,3].map(i=>'<div class="sheet">'+report(db,current(),cut,i)+'</div>').join('');
+}
